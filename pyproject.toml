@@ -50,7 +50,7 @@ dev = [
     "tox==4.65.0",
     "tox-uv==1.36.1",
     "twine==7.0.0",
-    "types-requests==2.33.0.20261006",
+    "types-requests==2.33.0.20261030",
 ]
 
 docs = [
