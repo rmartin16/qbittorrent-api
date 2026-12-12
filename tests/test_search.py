@@ -109,7 +109,7 @@ def test_install_uninstall_plugin(client, install_func, uninstall_func):
 
     @retry()
     def uninstall_plugin():
-        client.func(uninstall_func)(names=PLUGIN_NAME)
+        client.func(uninstall_func)(PLUGIN_NAME)
         for attempt in eventually():
             with attempt:
                 assert PLUGIN_NAME not in [p.name for p in client.search.plugins]
