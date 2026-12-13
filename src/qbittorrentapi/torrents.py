@@ -371,7 +371,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         :param ssl_private_key: peer private key (added in Web API v2.10.4)
         :param ssl_dh_params: Diffie-Hellman parameters (added in Web API v2.10.4)
         :param is_stopped: Adds torrent in stopped state; alias for ``is_paused`` (added
-            in Web API v2.11.0)
+            in Web API v2.11.0); takes precedence over ``is_paused``
         :param forced: add torrent in forced state (added in Web API v2.11.0)
         :param file_priorities: priority for each file in the torrent; must contain one
             entry per file and cannot be used when adding multiple torrents or when
