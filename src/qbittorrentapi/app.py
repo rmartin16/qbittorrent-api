@@ -128,6 +128,18 @@ class AppAPIMixIn(AuthAPIMixIn):
 
     app_webapiVersion = app_web_api_version
 
+    def _cached_app_version(self) -> str:
+        """qBittorrent application version (cached)."""
+        if self._app_version_cache is None:
+            self._app_version_cache = self.app_version()
+        return self._app_version_cache
+
+    def _cached_web_api_version(self) -> str:
+        """qBittorrent Web API version (cached)."""
+        if self._web_api_version_cache is None:
+            self._web_api_version_cache = self.app_web_api_version()
+        return self._web_api_version_cache
+
     def app_build_info(self, **kwargs: APIKwargsT) -> BuildInfoDictionary:
         """
         qBittorrent build info.
