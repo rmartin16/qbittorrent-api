@@ -403,9 +403,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         if use_download_path is None and download_path is not None:
             use_download_path = True
 
-        is_stopped = (
-            is_paused or is_stopped if (is_paused, is_stopped) != (None, None) else None
-        )
+        is_stopped = is_stopped if is_stopped is not None else is_paused
 
         data = {
             "urls": (None, self._list2string(urls, "\n")),
