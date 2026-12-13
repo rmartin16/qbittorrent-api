@@ -69,6 +69,9 @@ def pin_versions(client, monkeypatch, api_version, app_version):
         client, "app_web_api_version", MagicMock(return_value=api_version)
     )
     monkeypatch.setattr(client, "app_version", MagicMock(return_value=app_version))
+    # drop versions cached by earlier calls so the pinned ones are used
+    monkeypatch.setattr(client, "_web_api_version_cache", None)
+    monkeypatch.setattr(client, "_app_version_cache", None)
 
 
 def test_catalog_is_populated():

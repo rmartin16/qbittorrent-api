@@ -280,6 +280,10 @@ class Request:
         self._url = QbittorrentURL(client=self)
         self._http_session: QbittorrentSession | None = None
 
+        # versions of the connected qBittorrent for internal version checks
+        self._app_version_cache: str | None = None
+        self._web_api_version_cache: str | None = None
+
         self._application: Application | None = None
         self._clientdata: ClientData | None = None
         self._authorization: Authorization | None = None
@@ -316,6 +320,10 @@ class Request:
 
         # reset comm session so it is rebuilt with new auth cookie and all
         self._trigger_session_initialization()
+
+        # qBittorrent may have been restarted or upgraded
+        self._app_version_cache = None
+        self._web_api_version_cache = None
 
         # reinitialize interaction layers
         self._application = None
@@ -749,14 +757,16 @@ class Request:
         """
         error_message = ""
 
-        if version_introduced and v(self.app.web_api_version) < v(version_introduced):  # type: ignore[attr-defined]
+        if version_introduced and (
+            v(self._cached_web_api_version()) < v(version_introduced)  # type: ignore[attr-defined]
+        ):
             error_message = (
                 f"ERROR: Endpoint '{endpoint}' is Not Implemented in this version of "
                 f"qBittorrent. This endpoint is available starting in Web API "
                 f"v{version_introduced}."
             )
 
-        if version_removed and v(self.app.web_api_version) >= v(version_removed):  # type: ignore[attr-defined]
+        if version_removed and v(self._cached_web_api_version()) >= v(version_removed):  # type: ignore[attr-defined]
             error_message = (
                 f"ERROR: Endpoint '{endpoint}' is Not Implemented in this version of "
                 f"qBittorrent. This endpoint was removed in Web API v{version_removed}."
