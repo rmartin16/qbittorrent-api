@@ -513,11 +513,11 @@ class Search(ClientCache[SearchAPIMixIn]):
 
     def uninstall_plugin(
         self,
-        sources: str | Iterable[str] | None = None,
+        names: str | Iterable[str] | None = None,
         **kwargs: APIKwargsT,
     ) -> None:
         """Implements :meth:`~SearchAPIMixIn.search_uninstall_plugin`."""
-        return self._client.search_uninstall_plugin(sources=sources, **kwargs)
+        return self._client.search_uninstall_plugin(names=names, **kwargs)
 
     uninstallPlugin = uninstall_plugin
 
