@@ -268,3 +268,41 @@ def test_catalog_matches_snapshot():
         "API surface changed; if intended, regenerate with "
         "`python -m tests.catalog > tests/api_surface.json`"
     )
+
+
+@pytest.mark.parametrize(
+    "is_paused, is_stopped, expected",
+    [
+        (None, None, None),
+        (True, None, True),
+        (False, None, False),
+        (None, True, True),
+        (None, False, False),
+        (False, True, True),
+        (True, False, False),  # is_stopped takes precedence
+    ],
+)
+def test_add_sends_paused_and_stopped(
+    offline_client, monkeypatch, is_paused, is_stopped, expected
+):
+    """
+    ``is_paused`` and its alias ``is_stopped`` reach both form fields.
+
+    ``paused`` was renamed to ``stopped`` in Web API v2.11.0, so both are always
+    sent. A ``False`` must be sent as ``False``: leaving the field out lets
+    qBittorrent's own add-stopped preference decide instead.
+    """
+    pin_versions(offline_client, monkeypatch, "2.11.0", "v5.0.0")
+    sent = {}
+
+    def fake_post(*args, **kwargs):
+        sent.update(kwargs["data"])
+        return MagicMock(text="Ok.")
+
+    monkeypatch.setattr(offline_client, "_post", fake_post)
+    offline_client.torrents_add(
+        urls="magnet:?xt=urn:btih:0", is_paused=is_paused, is_stopped=is_stopped
+    )
+
+    assert sent["paused"] == (None, expected)
+    assert sent["stopped"] == (None, expected)
