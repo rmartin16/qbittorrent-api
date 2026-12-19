@@ -371,7 +371,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         :param ssl_private_key: peer private key (added in Web API v2.10.4)
         :param ssl_dh_params: Diffie-Hellman parameters (added in Web API v2.10.4)
         :param is_stopped: Adds torrent in stopped state; alias for ``is_paused`` (added
-            in Web API v2.11.0)
+            in Web API v2.11.0); takes precedence over ``is_paused``
         :param forced: add torrent in forced state (added in Web API v2.11.0)
         :param file_priorities: priority for each file in the torrent; must contain one
             entry per file and cannot be used when adding multiple torrents or when
@@ -403,9 +403,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         if use_download_path is None and download_path is not None:
             use_download_path = True
 
-        is_stopped = (
-            is_paused or is_stopped if (is_paused, is_stopped) != (None, None) else None
-        )
+        is_stopped = is_stopped if is_stopped is not None else is_paused
 
         data = {
             "urls": (None, self._list2string(urls, "\n")),
