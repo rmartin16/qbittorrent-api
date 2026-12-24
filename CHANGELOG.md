@@ -1,5 +1,8 @@
 Change Log
 ==========
+### v2026.12.1 (24 dec 2026)
+- Advertise support for qBittorrent v5.3.2 (#710)
+
 ### v2026.12.0 (22 dec 2026)
 - Fix ``is_paused=False`` being ignored for ``torrents/add`` (#708)
 - Fix ``Search.uninstall_plugin`` not sending plugin names to ``search/uninstallPlugin`` (#706)
