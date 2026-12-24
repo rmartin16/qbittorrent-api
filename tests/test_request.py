@@ -170,51 +170,36 @@ def _wait_for_http_web_ui(client):
     raise AssertionError("qBittorrent Web UI never returned to HTTP")
 
 
-# disabling test: become unstable when approaching v5.2.0 release
-# @pytest.mark.skipif_before_api_version("2.2.1")
-# @pytest.mark.parametrize("use_https", (True, False))
-# def test_force_user_scheme(client, app_version, use_https):
-#     default_host = environ["QBITTORRENTAPI_HOST"]
-#
-#     _enable_disable_https(client, use_https)
-#
-#     client = Client(
-#         host="http://" + default_host,
-#         VERIFY_WEBUI_CERTIFICATE=False,
-#         FORCE_SCHEME_FROM_HOST=True,
-#         REQUESTS_ARGS={"timeout": 3},
-#     )
-#     if use_https:
-#         with pytest.raises(exceptions.APIConnectionError):
-#             assert client.app.version == app_version
-#     else:
-#         assert client.app.version == app_version
-#     assert client._url._base_url.startswith("http://")
-#
-#     client = Client(
-#         host=default_host,
-#         VERIFY_WEBUI_CERTIFICATE=False,
-#         FORCE_SCHEME_FROM_HOST=True,
-#         REQUESTS_ARGS={"timeout": 3},
-#     )
-#     assert client.app.version == app_version
-#     if use_https:
-#         assert client._url._base_url.startswith("https://")
-#     else:
-#         assert client._url._base_url.startswith("http://")
-#
-#     client = Client(
-#         host="https://" + default_host,
-#         VERIFY_WEBUI_CERTIFICATE=False,
-#         FORCE_SCHEME_FROM_HOST=True,
-#         REQUESTS_ARGS={"timeout": 3},
-#     )
-#     if not use_https:
-#         with pytest.raises(exceptions.APIConnectionError):
-#             assert client.app.version == app_version
-#     else:
-#         assert client.app.version == app_version
-#     assert client._url._base_url.startswith("https://")
+@pytest.mark.skipif_before_api_version("2.2.1")
+@pytest.mark.parametrize("use_https", (True, False))
+def test_force_user_scheme(client, app_version, use_https):
+    default_host = environ["QBITTORRENTAPI_HOST"]
+    webui_scheme = "https" if use_https else "http"
+
+    try:
+        if use_https:
+            _enable_disable_https(use_https=True)
+
+        # an empty scheme means the user didn't provide one, so it is detected
+        for user_scheme in ("http", "", "https"):
+            test_client = Client(
+                host=f"{user_scheme}://{default_host}" if user_scheme else default_host,
+                VERIFY_WEBUI_CERTIFICATE=False,
+                FORCE_SCHEME_FROM_HOST=True,
+                REQUESTS_ARGS={"timeout": 3},
+            )
+            expected_scheme = user_scheme or webui_scheme
+            if expected_scheme == webui_scheme:
+                assert test_client.app.version == app_version
+            else:
+                with pytest.raises(exceptions.APIConnectionError):
+                    _ = test_client.app.version
+            assert test_client._url._base_url.startswith(f"{expected_scheme}://")
+    finally:
+        if use_https:
+            # every remaining test needs the Web UI back on HTTP
+            _enable_disable_https(use_https=False)
+            _wait_for_http_web_ui(client)
 
 
 @pytest.mark.skipif_before_api_version("2.2.1")
