@@ -65,7 +65,9 @@ docs = [
 
 [tool.uv]
 constraint-dependencies = [
-    "filelock >=4.2.1 ; python_version >= '3.11'",
+    "filelock >=4.3.0 ; python_version >= '3.11'",
+    # only used to build docs, which requires Python >=3.13
+    "soupsieve >=4.0 ; python_version >= '3.13'",
 ]
 
 [tool.setuptools.dynamic]
