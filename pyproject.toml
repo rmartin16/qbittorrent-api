@@ -44,7 +44,7 @@ dev = [
     "build==1.6.1",
     "check-manifest==0.51",
     "coverage[toml]==7.16.2",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "pre-commit==4.6.2",
     "pytest==9.2.0",
     "tox==4.65.0",
@@ -59,7 +59,7 @@ docs = [
     "sphinx ==9.2.0 ; python_version >= '3.13'",
     "sphinx-autobuild ==2025.8.25 ; python_version >= '3.13'",
     "sphinx-copybutton ==0.5.2 ; python_version >= '3.13'",
-    "sphinxcontrib-spelling ==8.0.2 ; python_version >= '3.13'",
+    "sphinxcontrib-spelling==8.1.0 ; python_version >= '3.13'",
     "sphinx-autodoc-typehints ==3.17.2 ; python_version >= '3.13'",
 ]
 
