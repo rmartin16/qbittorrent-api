@@ -123,8 +123,8 @@ class AuthAPIMixIn(Request):
 
         # check if the connected qBittorrent is fully supported by this Client yet
         if self._RAISE_UNSUPPORTEDVERSIONERROR:
-            app_version = self.app_version()  # type: ignore
-            api_version = self.app_web_api_version()  # type: ignore
+            app_version = self._cached_app_version()  # type: ignore
+            api_version = self._cached_web_api_version()  # type: ignore
             if not (
                 Version.is_api_version_supported(api_version)
                 and Version.is_app_version_supported(app_version)

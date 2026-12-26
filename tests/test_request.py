@@ -781,20 +781,41 @@ def test_not_implemented_no_error(monkeypatch):
     client = Client(VERIFY_WEBUI_CERTIFICATE=False)
 
     monkeypatch.setattr(client, "app_web_api_version", MagicMock(return_value="1.0.0"))
+    monkeypatch.setattr(client, "_web_api_version_cache", None)
     assert client.search_categories() is None
 
     monkeypatch.setattr(client, "app_web_api_version", MagicMock(return_value="10.0.0"))
+    monkeypatch.setattr(client, "_web_api_version_cache", None)
     assert client.search_categories() is None
 
 
 def test_not_implemented_error(monkeypatch, client):
     monkeypatch.setattr(client, "app_web_api_version", MagicMock(return_value="1.0.0"))
+    monkeypatch.setattr(client, "_web_api_version_cache", None)
     with pytest.raises(NotImplementedError, match=r"This endpoint is available"):
         client.search_categories()
 
     monkeypatch.setattr(client, "app_web_api_version", MagicMock(return_value="10.0.0"))
+    monkeypatch.setattr(client, "_web_api_version_cache", None)
     with pytest.raises(NotImplementedError, match=r"This endpoint was removed"):
         client.search_categories()
+
+
+def test_versions_requested_once_per_context(monkeypatch):
+    client = Client(VERIFY_WEBUI_CERTIFICATE=False)
+    client.auth_log_in()
+    web_api_version = MagicMock(wraps=client.app_web_api_version)
+    monkeypatch.setattr(client, "app_web_api_version", web_api_version)
+
+    client.torrents_count()
+    client.torrents_tags()
+    client.torrents_count()
+    assert web_api_version.call_count == 1
+
+    # a new login may be talking to a restarted or upgraded qBittorrent
+    client.auth_log_in()
+    client.torrents_count()
+    assert web_api_version.call_count == 2
 
 
 def test_http_adapter_defaults():

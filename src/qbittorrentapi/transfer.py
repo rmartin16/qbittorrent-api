@@ -81,7 +81,7 @@ class TransferAPIMixIn(AppAPIMixIn):
         """
         if (
             intended_state is None
-            or v(self.app_web_api_version()) < v("2.8.14")
+            or v(self._cached_web_api_version()) < v("2.8.14")
             and ((self.transfer.speed_limits_mode == "1") is not bool(intended_state))
         ):
             self._post(

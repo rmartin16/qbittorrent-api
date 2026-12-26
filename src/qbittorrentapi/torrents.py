@@ -383,7 +383,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         """  # noqa: E501
 
         # convert pre-v2.7 params to post-v2.7 params...or post-v2.7 to pre-v2.7
-        api_version = v(self.app_web_api_version())
+        api_version = v(self._cached_web_api_version())
         if (
             content_layout is None
             and is_root_folder is not None
@@ -1007,7 +1007,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             old_path is None
             and new_path is None
             and file_id is not None
-            and v(self.app_version()) >= v("v4.3.3")
+            and v(self._cached_app_version()) >= v("v4.3.3")
         ):
             try:
                 old_path = self.torrents_files(torrent_hash=torrent_hash)[file_id].name  # type: ignore[index]
@@ -1022,7 +1022,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             old_path is not None
             and new_path is not None
             and file_id is None
-            and v(self.app_version()) < v("v4.3.3")
+            and v(self._cached_app_version()) < v("v4.3.3")
         ):
             # previous only allowed renaming the file...not also moving it
             new_file_name = new_path.split("/")[-1]
@@ -1076,7 +1076,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         """
         # HACK: v4.3.2 and v4.3.3 both use Web API v2.7 but rename_folder
         #       was introduced in v4.3.3
-        if v(self.app_version()) >= v("v4.3.3"):
+        if v(self._cached_app_version()) >= v("v4.3.3"):
             data = {
                 "hash": torrent_hash,
                 "oldPath": old_path,
@@ -1298,7 +1298,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         """  # noqa: E501
         # convert filter for pre- and post-v2.11.0
         if status_filter in {"stopped", "paused", "running", "resumed"}:
-            is_post_2_11 = v(self.app_web_api_version()) >= v("2.11.0")
+            is_post_2_11 = v(self._cached_web_api_version()) >= v("2.11.0")
             status_filter = {
                 ("stopped", False): "paused",
                 ("paused", True): "stopped",
@@ -1341,7 +1341,8 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             Or ``all`` for all torrents.
         """
         # resume renamed to start in v5.0.0
-        method = "start" if v(self.app_web_api_version()) >= v("2.11.0") else "resume"
+        is_post_2_11 = v(self._cached_web_api_version()) >= v("2.11.0")
+        method = "start" if is_post_2_11 else "resume"
         data = {"hashes": self._list2string(torrent_hashes, "|")}
         self._post(_name=APINames.Torrents, _method=method, data=data, **kwargs)
 
@@ -1359,7 +1360,8 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             Or ``all`` for all torrents.
         """
         # pause renamed to stop in v5.0.0
-        method = "stop" if v(self.app_web_api_version()) >= v("2.11.0") else "pause"
+        is_post_2_11 = v(self._cached_web_api_version()) >= v("2.11.0")
+        method = "stop" if is_post_2_11 else "pause"
         data = {"hashes": self._list2string(torrent_hashes, "|")}
         self._post(_name=APINames.Torrents, _method=method, data=data, **kwargs)
 
