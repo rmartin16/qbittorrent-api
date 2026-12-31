@@ -2327,8 +2327,14 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
 
     def sync_local(self) -> None:
         """Update local cache of torrent info."""
-        for name, value in self.info.items():
-            setattr(self, name, value)
+        info = self.info
+        self.pop("trackers", None)
+        for name, value in info.items():
+            if name == "trackers":
+                # The property setter adds trackers on the server.
+                self[name] = value
+            else:
+                setattr(self, name, value)
 
     @property
     def state_enum(self) -> TorrentState:
@@ -2678,7 +2684,10 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
 
     @property
     def trackers(self) -> TrackersList:
-        """Implements :meth:`~TorrentsAPIMixIn.torrents_trackers`."""
+        """Use trackers included in the torrent info response when available."""
+        trackers = self.get("trackers")
+        if isinstance(trackers, list):
+            return TrackersList(cast(ListInputT, trackers), client=self._client)
         return self._client.torrents_trackers(torrent_hash=self._torrent_hash)
 
     @trackers.setter
@@ -2833,6 +2842,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
             urls=urls,
             **kwargs,
         )
+        self.pop("trackers", None)
 
     addTrackers = add_trackers
 
@@ -2851,6 +2861,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
             tier=tier,
             **kwargs,
         )
+        self.pop("trackers", None)
 
     editTracker = edit_tracker
 
@@ -2865,6 +2876,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
             urls=urls,
             **kwargs,
         )
+        self.pop("trackers", None)
 
     removeTrackers = remove_trackers
 
