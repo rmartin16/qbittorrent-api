@@ -420,6 +420,16 @@ def test_properties(orig_torrent):
     assert "save_path" in orig_torrent.properties
 
 
+@pytest.mark.skipif_before_api_version("2.11.4")
+def test_trackers_included_in_info(client, orig_torrent):
+    torrent = client.torrents_info(
+        torrent_hashes=orig_torrent.hash, include_trackers=True
+    )[0]
+
+    assert isinstance(torrent.trackers, TrackersList)
+    assert "num_peers" in torrent.trackers[-1]
+
+
 @pytest.mark.parametrize("trackers", ["127.0.0.2", ["127.0.0.3", "127.0.0.4"]])
 def test_trackers(orig_torrent, trackers):
     assert isinstance(orig_torrent.trackers, TrackersList)

@@ -2678,7 +2678,16 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
 
     @property
     def trackers(self) -> TrackersList:
-        """Implements :meth:`~TorrentsAPIMixIn.torrents_trackers`."""
+        """Implements :meth:`~TorrentsAPIMixIn.torrents_trackers`.
+
+        If the torrent was retrieved with ``include_trackers=True``, the
+        already-fetched trackers are returned without another API request.
+        """
+        included_trackers = self.get("trackers")
+        if included_trackers is not None:
+            return TrackersList(
+                cast(ListInputT, included_trackers), client=self._client
+            )
         return self._client.torrents_trackers(torrent_hash=self._torrent_hash)
 
     @trackers.setter
@@ -2833,6 +2842,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
             urls=urls,
             **kwargs,
         )
+        self.pop("trackers", None)
 
     addTrackers = add_trackers
 
@@ -2851,6 +2861,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
             tier=tier,
             **kwargs,
         )
+        self.pop("trackers", None)
 
     editTracker = edit_tracker
 
@@ -2865,6 +2876,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
             urls=urls,
             **kwargs,
         )
+        self.pop("trackers", None)
 
     removeTrackers = remove_trackers
 
