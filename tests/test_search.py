@@ -12,7 +12,13 @@ from qbittorrentapi.search import (
     SearchStatusesList,
 )
 from tests.conftest import TORRENT2_HASH, TORRENT2_URL
-from tests.utils import eventually, retry
+from tests.utils import CHECK_SLEEP, eventually, retry
+
+# Plugins and torrents are downloaded from GitHub, which intermittently refuses
+# requests (e.g. 503). qBittorrent makes a single attempt and only logs a failure, so
+# re-send the request, but leave time for the previous one to finish first.
+DOWNLOAD_TIMEOUT = 60
+DOWNLOAD_RESEND_EVERY = int(15 / CHECK_SLEEP)
 
 PLUGIN_NAME = "therarbg"
 PLUGIN_URL = "https://raw.githubusercontent.com/BurningMop/qBittorrent-Search-Plugins/refs/heads/main/therarbg.py"
@@ -231,14 +237,24 @@ def test_download_torrent(client, client_func, app_version):
 
     # run update to ensure plugins are loaded
     client.search.update_plugins()
-    for attempt in eventually():
+    for attempt in eventually(
+        timeout=DOWNLOAD_TIMEOUT,
+        resend=client.search.update_plugins,
+        resend_every=DOWNLOAD_RESEND_EVERY,
+    ):
         with attempt:
             assert "eztv" in [p.name for p in client.search.plugins]
-    try:
+
+    def download_torrent():
         client.func(client_func)(url=TORRENT2_URL, plugin="eztv")
-        # qBittorrent must download the torrent file from GitHub before it
-        # shows up, so allow for the internet being slow
-        for attempt in eventually(timeout=60):
+
+    try:
+        download_torrent()
+        for attempt in eventually(
+            timeout=DOWNLOAD_TIMEOUT,
+            resend=download_torrent,
+            resend_every=DOWNLOAD_RESEND_EVERY,
+        ):
             with attempt:
                 assert TORRENT2_HASH in [t.hash for t in client.torrents_info()]
     finally:
