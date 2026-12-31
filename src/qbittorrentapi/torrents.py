@@ -303,6 +303,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         file_priorities: Iterable[int] | None = None,
         downloader: str | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> str | TorrentsAddedMetadata:
         """
@@ -380,6 +381,9 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             applies when adding by URL (added in Web API v2.13.1)
         :param share_limits_mode: mode once share limit is reached.
             Options: Default, MatchAny, MatchAll (added in Web API v2.16.0)
+        :param min_seed_count_limit: minimum number of seeds
+            (-2 means use the global value and -1 is no limit)
+            (added in Web API v2.17.0)
         """  # noqa: E501
 
         # convert pre-v2.7 params to post-v2.7 params...or post-v2.7 to pre-v2.7
@@ -440,6 +444,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             "filePriorities": (None, self._list2string(file_priorities, ",")),
             "downloader": (None, downloader),
             "shareLimitsMode": (None, share_limits_mode),
+            "minSeedCountLimit": (None, min_seed_count_limit),
         }
 
         resp = self._post(
@@ -1553,6 +1558,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
         torrent_hashes: str | Iterable[str] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> None:
         """
@@ -1574,6 +1580,9 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             (added in Web API v2.10.4)
         :param share_limits_mode: mode once share limit is reached.
             Options: Default, MatchAny, MatchAll (added in Web API v2.16.0)
+        :param min_seed_count_limit: minimum number of seeds
+            (-2 means use the global value and -1 is no limit)
+            (added in Web API v2.17.0)
         """
         data = {
             "hashes": self._list2string(torrent_hashes, "|"),
@@ -1582,6 +1591,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             "inactiveSeedingTimeLimit": inactive_seeding_time_limit,
             "shareLimitAction": share_limit_action,
             "shareLimitsMode": share_limits_mode,
+            "minSeedCountLimit": min_seed_count_limit,
         }
         self._post(
             _name=APINames.Torrents,
@@ -1967,6 +1977,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         ]
         | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> None:
         """
@@ -1992,6 +2003,9 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             (added in Web API v2.16.2)
         :param share_limits_mode: mode once share limit is reached.
             Options: Default, MatchAny, MatchAll (added in Web API v2.16.2)
+        :param min_seed_count_limit: minimum number of seeds
+            (-2 means use the global value and -1 is no limit)
+            (added in Web API v2.17.0)
         """
         # default to actually using the specified download path
         if enable_download_path is None and download_path is not None:
@@ -2007,6 +2021,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             "inactiveSeedingTimeLimit": inactive_seeding_time_limit,
             "shareLimitAction": share_limit_action,
             "shareLimitsMode": share_limits_mode,
+            "minSeedCountLimit": min_seed_count_limit,
         }
         self._post(
             _name=APINames.Torrents,
@@ -2031,6 +2046,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
         ]
         | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> None:
         """
@@ -2058,6 +2074,9 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             (added in Web API v2.16.2)
         :param share_limits_mode: mode once share limit is reached.
             Options: Default, MatchAny, MatchAll (added in Web API v2.16.2)
+        :param min_seed_count_limit: minimum number of seeds
+            (-2 means use the global value and -1 is no limit)
+            (added in Web API v2.17.0)
         """
 
         # default to actually using the specified download path
@@ -2074,6 +2093,7 @@ class TorrentsAPIMixIn(AppAPIMixIn):
             "inactiveSeedingTimeLimit": inactive_seeding_time_limit,
             "shareLimitAction": share_limit_action,
             "shareLimitsMode": share_limits_mode,
+            "minSeedCountLimit": min_seed_count_limit,
         }
         self._post(
             _name=APINames.Torrents,
@@ -2415,6 +2435,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
         ]
         | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> None:
         """Implements :meth:`~TorrentsAPIMixIn.torrents_set_share_limits`."""
@@ -2424,6 +2445,7 @@ class TorrentDictionary(ClientCache[TorrentsAPIMixIn], ListEntry):
             inactive_seeding_time_limit=inactive_seeding_time_limit,
             share_limit_action=share_limit_action,
             share_limits_mode=share_limits_mode,
+            min_seed_count_limit=min_seed_count_limit,
             torrent_hashes=self._torrent_hash,
             **kwargs,
         )
@@ -3549,6 +3571,7 @@ class Torrents(ClientCache[TorrentsAPIMixIn]):
         file_priorities: Iterable[int] | None = None,
         downloader: str | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> str | TorrentsAddedMetadata:
         """Implements :meth:`~TorrentsAPIMixIn.torrents_add`."""
@@ -3585,6 +3608,7 @@ class Torrents(ClientCache[TorrentsAPIMixIn]):
             file_priorities=file_priorities,
             downloader=downloader,
             share_limits_mode=share_limits_mode,
+            min_seed_count_limit=min_seed_count_limit,
             **kwargs,
         )
 
@@ -3962,6 +3986,7 @@ class TorrentCategories(ClientCache[TorrentsAPIMixIn]):
         ]
         | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> None:
         """Implements :meth:`~TorrentsAPIMixIn.torrents_create_category`."""
@@ -3975,6 +4000,7 @@ class TorrentCategories(ClientCache[TorrentsAPIMixIn]):
             inactive_seeding_time_limit=inactive_seeding_time_limit,
             share_limit_action=share_limit_action,
             share_limits_mode=share_limits_mode,
+            min_seed_count_limit=min_seed_count_limit,
             **kwargs,
         )
 
@@ -3994,6 +4020,7 @@ class TorrentCategories(ClientCache[TorrentsAPIMixIn]):
         ]
         | None = None,
         share_limits_mode: Literal["Default", "MatchAny", "MatchAll"] | None = None,
+        min_seed_count_limit: str | int | None = None,
         **kwargs: APIKwargsT,
     ) -> None:
         """Implements :meth:`~TorrentsAPIMixIn.torrents_edit_category`."""
@@ -4007,6 +4034,7 @@ class TorrentCategories(ClientCache[TorrentsAPIMixIn]):
             inactive_seeding_time_limit=inactive_seeding_time_limit,
             share_limit_action=share_limit_action,
             share_limits_mode=share_limits_mode,
+            min_seed_count_limit=min_seed_count_limit,
             **kwargs,
         )
 

@@ -209,6 +209,7 @@ def test_set_share_limits(orig_torrent, set_share_limits_func):
         inactive_seeding_time_limit=200,
         share_limit_action="Stop",
         share_limits_mode="MatchAny",
+        min_seed_count_limit=10,
     )
     for attempt in eventually():
         with attempt:
@@ -228,6 +229,10 @@ def test_set_share_limits(orig_torrent, set_share_limits_func):
         for attempt in eventually():
             with attempt:
                 assert orig_torrent.info.max_inactive_seeding_time == 200
+    if "min_seed_count_limit" in orig_torrent.info:
+        for attempt in eventually():
+            with attempt:
+                assert orig_torrent.info.min_seed_count_limit == 10
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,8 @@
 Change Log
 ==========
+### Unreleased
+- Add ``min_seed_count_limit`` for ``torrents/add``, ``torrents/setShareLimits``, ``torrents/createCategory``, and ``torrents/editCategory``
+
 ### v2026.12.1 (24 dec 2026)
 - Advertise support for qBittorrent v5.3.2 (#710)
 

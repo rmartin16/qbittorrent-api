@@ -309,6 +309,7 @@ def test_add_options(client, api_version, keep_root_folder, content_layout, tmp_
             content_layout=content_layout,
             ratio_limit=2,
             seeding_time_limit=120,
+            min_seed_count_limit=10,
         )
 
         with new_torrent as torrent:
@@ -379,6 +380,10 @@ def test_add_options(client, api_version, keep_root_folder, content_layout, tmp_
                 for attempt in eventually():
                     with attempt:
                         assert torrent.info.seeding_time_limit == 120
+            if v(api_version) >= v("2.17.0"):
+                for attempt in eventually():
+                    with attempt:
+                        assert torrent.info.min_seed_count_limit == 10
 
     try:
         do_test()
@@ -1156,6 +1161,7 @@ def test_set_share_limits(client, orig_torrent, set_share_limits_func):
         inactive_seeding_time_limit=8,
         share_limit_action="Stop",
         share_limits_mode="MatchAny",
+        min_seed_count_limit=10,
         torrent_hashes=orig_torrent.hash,
     )
     for attempt in eventually():
@@ -1176,6 +1182,10 @@ def test_set_share_limits(client, orig_torrent, set_share_limits_func):
         for attempt in eventually():
             with attempt:
                 assert orig_torrent.info.max_inactive_seeding_time == 8
+    if "min_seed_count_limit" in orig_torrent.info:
+        for attempt in eventually():
+            with attempt:
+                assert orig_torrent.info.min_seed_count_limit == 10
 
     client.func(set_share_limits_func)(
         ratio_limit=3,
@@ -1183,6 +1193,7 @@ def test_set_share_limits(client, orig_torrent, set_share_limits_func):
         inactive_seeding_time_limit=9,
         share_limit_action="Remove",
         share_limits_mode="MatchAll",
+        min_seed_count_limit=11,
         torrent_hashes=orig_torrent.hash,
     )
     for attempt in eventually():
@@ -1203,6 +1214,10 @@ def test_set_share_limits(client, orig_torrent, set_share_limits_func):
         for attempt in eventually():
             with attempt:
                 assert orig_torrent.info.max_inactive_seeding_time == 9
+    if "min_seed_count_limit" in orig_torrent.info:
+        for attempt in eventually():
+            with attempt:
+                assert orig_torrent.info.min_seed_count_limit == 11
 
 
 @pytest.mark.skipif_before_api_version("2.0.2")
@@ -1624,6 +1639,30 @@ def test_category_share_limits(client, create_cat_func, edit_cat_func):
                 assert category.share_limit_action == "Remove"
                 assert category.share_limits_mode == "MatchAny"
                 assert mkpath(category.savePath) == mkpath("/tmp/sharelimits")
+    finally:
+        client.torrents_remove_categories(categories=name)
+
+
+@pytest.mark.skipif_before_api_version("2.17.0")
+@pytest.mark.parametrize(
+    "create_cat_func, edit_cat_func",
+    [
+        ("torrents_create_category", "torrents_edit_category"),
+        ("torrent_categories.create_category", "torrent_categories.edit_category"),
+    ],
+)
+def test_category_min_seed_count_limit(client, create_cat_func, edit_cat_func):
+    name = "minseedcountcategory"
+    try:
+        client.func(create_cat_func)(name=name, min_seed_count_limit=10)
+        for attempt in eventually():
+            with attempt:
+                assert client.torrents_categories()[name].min_seed_count_limit == 10
+
+        client.func(edit_cat_func)(name=name, min_seed_count_limit=-1)
+        for attempt in eventually():
+            with attempt:
+                assert client.torrents_categories()[name].min_seed_count_limit == -1
     finally:
         client.torrents_remove_categories(categories=name)
 
