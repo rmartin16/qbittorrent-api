@@ -23,7 +23,7 @@ repos:
   #        - --non-cap=qBittorrent
 
   - repo: https://github.com/charliermarsh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
     hooks:
       - id: ruff
         args:
@@ -32,7 +32,7 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: ad26ebfa797fcb9b8f83275937c1c1d6e126719c  # frozen: v2.4.1
+    rev: 43728187883193f21b390f1d150b9e4c032f167a  # frozen: v2.5.0
     hooks:
       - id: mypy
         files: ^src/
