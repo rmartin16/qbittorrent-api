@@ -19,7 +19,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from qbittorrentapi import Client
+from qbittorrentapi import Client, TrackersList
 from qbittorrentapi.torrents import TorrentDictionary
 from tests.catalog import CATALOG, as_snapshot
 
@@ -306,3 +306,60 @@ def test_add_sends_paused_and_stopped(
 
     assert sent["paused"] == (None, expected)
     assert sent["stopped"] == (None, expected)
+
+
+@pytest.mark.offline
+def test_trackers_uses_included_trackers():
+    client = MagicMock()
+    included_trackers = [
+        {
+            "url": "https://tracker.example/announce",
+            "status": 2,
+            "tier": 0,
+            "num_peers": 1,
+            "num_seeds": 2,
+            "num_leeches": 3,
+            "num_downloaded": 4,
+            "msg": "",
+        }
+    ]
+    torrent = TorrentDictionary(
+        data={"hash": "abc123", "trackers": included_trackers},
+        client=client,
+    )
+
+    trackers = torrent.trackers
+
+    assert isinstance(trackers, TrackersList)
+    assert trackers[0].url == "https://tracker.example/announce"
+    client.torrents_trackers.assert_not_called()
+
+
+@pytest.mark.offline
+def test_trackers_without_included_trackers_fetches_them():
+    client = MagicMock()
+    expected = TrackersList(
+        [{"url": "https://tracker.example/announce", "status": 2, "tier": 0}]
+    )
+    client.torrents_trackers.return_value = expected
+    torrent = TorrentDictionary(data={"hash": "abc123"}, client=client)
+
+    assert torrent.trackers is expected
+    client.torrents_trackers.assert_called_once_with(torrent_hash="abc123")
+
+
+@pytest.mark.offline
+def test_trackers_invalidated_after_modification():
+    client = MagicMock()
+    torrent = TorrentDictionary(
+        data={
+            "hash": "abc123",
+            "trackers": [{"url": "https://old.example/announce"}],
+        },
+        client=client,
+    )
+    torrent.add_trackers(urls="https://new.example/announce")
+
+    assert "trackers" not in torrent
+    torrent.trackers
+    client.torrents_trackers.assert_called_once_with(torrent_hash="abc123")
